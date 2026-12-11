@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SteamyAmiga GUI mockup</title>
+<style>
+  /* Drawn in the Amiga's own pixels (640x256 hi-res), then stretched 1.5 wide and 3 tall: a hi-res pixel is about
+     twice as tall as it is wide on a real monitor. Workbench 3.1 pens: grey, black, white, blue. */
+  :root { --g:#aaaaaa; --k:#000000; --w:#ffffff; --b:#6688bb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1e1e1e; color:#ddd; font-family:system-ui, sans-serif; padding:16px; }
+  h1 { font-size:16px; font-weight:600; margin:0 0 4px; }
+  p.note { margin:0 0 12px; font-size:13px; color:#aaa; max-width:960px; line-height:1.45; }
+  h2 { font-size:13px; font-weight:600; color:#ccc; margin:18px 0 6px; }
+  .frame { width:960px; height:768px; overflow:hidden; }
+  .scr { position:relative; width:640px; height:256px; background:var(--b); transform:scale(1.5,3); transform-origin:0 0;
+         font-family:ui-monospace,"Courier New",monospace; font-size:8px; line-height:8px; color:var(--k); overflow:hidden; }
+  .scr * { position:absolute; }
+  .bar { left:0; top:0; width:640px; height:11px; background:var(--w); border-bottom:1px solid var(--k); padding:2px 4px; white-space:pre; }
+  .win { background:var(--g); border:1px solid; border-color:var(--w) var(--k) var(--k) var(--w); }
+  .tb { left:0; right:0; top:0; height:11px; background:var(--b); border-bottom:1px solid var(--k); }
+  .tb.off { background:var(--g); }
+  .tb .t { left:20px; top:2px; color:var(--w); white-space:pre; }
+  .tb.off .t { color:var(--k); }
+  .tb .cl { left:0; top:0; width:17px; height:10px; border-right:1px solid var(--k); }
+  .tb .cl::after { content:""; position:absolute; left:6px; top:3px; width:4px; height:3px; background:var(--w); border:1px solid var(--k); }
+  .tb .dp { right:0; top:0; width:20px; height:10px; border-left:1px solid var(--k); }
+  .tb .dp::before { content:""; position:absolute; left:3px; top:2px; width:8px; height:4px; border:1px solid var(--k); background:var(--g); }
+  .tb .dp::after { content:""; position:absolute; left:7px; top:4px; width:8px; height:4px; border:1px solid var(--k); background:var(--w); }
+  .up { border:1px solid; border-color:var(--w) var(--k) var(--k) var(--w); }
+  .dn { border:1px solid; border-color:var(--k) var(--w) var(--w) var(--k); }
+  .txt { white-space:pre; }
+  .row { left:2px; width:180px; height:18px; }
+  .row.sel { background:var(--b); }
+  .row canvas { left:1px; top:1px; width:32px; height:16px; image-rendering:pixelated; }
+  .row .n { left:36px; top:1px; white-space:pre; }
+  .row .s { left:36px; top:9px; white-space:pre; }
+  .row.sel .n, .row.sel .s { color:var(--w); }
+  .hi { color:var(--w); }
+  .off { color:var(--k); opacity:.55; }
+  .sb { width:16px; }
+  .knob { left:3px; width:8px; background:var(--g); }
+  .arr { width:16px; height:11px; font-size:6px; line-height:9px; text-align:center; }
+  .cur { background:var(--b); color:var(--w); position:static; }
+</style>
+</head>
+<body>
+<h1>SteamyAmiga: GUI mockup (A1200, Workbench 3.1, 640×256)</h1>
+<p class="note">The QR code's squares are 6×3 Amiga pixels, so they are square on the monitor and the phone can read them. Drawn in the Amiga's own pixels and stretched to a real monitor's shape. The window is 620×224 inside. Friends show a
+32×16 picture (square on screen), their name, and what they are doing; the friend you're talking to has a 64×32 picture above the chat.
+Pictures are dithered here to a 16-colour Workbench, as <code>amiga/pics.c</code> does (on a 4-colour Workbench they come out in grey, black, white and blue).
+Names, pictures, messages and the QR pattern are made up.</p>
+
+<h2>Signed in, chatting</h2>
+<div class="frame"><div class="scr" id="s1">
+  <div class="bar">Workbench Screen   Chip 1,402,880 graphics mem   Fast 5,612,224 other mem</div>
+  <div class="win" style="left:6px; top:14px; width:628px; height:238px;">
+    <div class="tb"><div class="cl"></div><div class="t">SteamyAmiga</div><div class="dp"></div></div>
+    <!-- inner origin: left 4, top 12 -->
+    <div class="txt" style="left:12px; top:16px;">Friends</div>
+    <div class="up" style="left:12px; top:28px; width:200px; height:186px;" id="flist"></div>
+    <div class="up sb" style="left:196px; top:29px; height:162px;"><div class="up knob" style="top:3px; height:70px;"></div></div>
+    <div class="up arr" style="left:196px; top:191px;">&#9650;</div>
+    <div class="up arr" style="left:196px; top:202px;">&#9660;</div>
+
+    <!-- header: picture 64x32, name, what they are doing -->
+    <canvas id="headpic" width="64" height="64" style="left:220px; top:15px; width:64px; height:32px; image-rendering:pixelated;"></canvas>
+    <div class="txt" style="left:292px; top:19px;">Pixel Pilot</div>
+    <div class="txt hi" style="left:292px; top:33px;">Playing Turbo Kart Rally</div>
+
+    <div class="up" style="left:220px; top:50px; width:396px; height:148px;">
+      <div class="txt" style="left:4px; top:3px; line-height:9px;" id="chat"></div>
+    </div>
+    <div class="up sb" style="left:600px; top:51px; height:124px;"><div class="up knob" style="top:60px; height:58px;"></div></div>
+    <div class="up arr" style="left:600px; top:175px;">&#9650;</div>
+    <div class="up arr" style="left:600px; top:186px;">&#9660;</div>
+
+    <div class="up" style="left:220px; top:200px; width:396px; height:14px;">
+      <div class="dn" style="left:2px; top:1px; right:2px; height:10px; padding:1px 3px;" ><span class="txt" style="position:static">see you in a bit<span class="cur"> </span></span></div>
+    </div>
+    <div class="dn" style="left:12px; top:220px; width:604px; height:12px;"><div class="txt" style="left:4px; top:1px;">Signed in. Pick a friend to chat.</div></div>
+  </div>
+</div></div>
+
+<h2>First start: the QR code to scan with the Steam app</h2>
+<div class="frame"><div class="scr" id="s2">
+  <div class="bar">Workbench Screen   Chip 1,402,880 graphics mem   Fast 6,104,576 other mem</div>
+  <div class="win" style="left:6px; top:14px; width:628px; height:238px;">
+    <div class="tb off"><div class="cl"></div><div class="t">SteamyAmiga</div><div class="dp"></div></div>
+    <div class="txt" style="left:12px; top:16px;">Friends</div>
+    <div class="up" style="left:12px; top:28px; width:200px; height:186px;"></div>
+    <div class="txt" style="left:220px; top:27px;">Pick a friend to chat</div>
+    <div class="up" style="left:220px; top:50px; width:396px; height:148px;"></div>
+    <div class="up" style="left:220px; top:200px; width:396px; height:14px;"><div class="dn" style="left:2px; top:1px; right:2px; height:10px;"></div></div>
+    <div class="dn" style="left:12px; top:220px; width:604px; height:12px;"><div class="txt" style="left:4px; top:1px;">Scan the QR code with the Steam app on your phone</div></div>
+  </div>
+  <div class="win" id="qrwin" style="left:190px; top:50px;">
+    <div class="tb"><div class="cl"></div><div class="t">Scan with the Steam app</div><div class="dp"></div></div>
+    <canvas id="qr" style="left:3px; top:12px; image-rendering:pixelated;"></canvas>
+  </div>
+</div></div>
+
+<script>
+// ---------- made-up pictures, dithered like amiga/pics.c ----------
+const WB = [[170,170,170],[0,0,0],[255,255,255],[102,136,187]];
+const WANT = [[0,0,0],[255,255,255],[85,85,85],[170,170,170],[200,40,40],[40,160,60],[50,80,200],[230,200,60],
+              [220,160,120],[120,70,40],[60,170,200],[160,60,160],[120,20,20],[20,80,30],[20,30,100],[240,130,40]];
+const PAL = WB.concat(WANT.filter(c => !WB.some(w => w+'' === c+''))).slice(0, 16);
+function nearest(r,g,b){let bi=0,bd=1e9;PAL.forEach((p,i)=>{const d=3*(r-p[0])**2+4*(g-p[1])**2+2*(b-p[2])**2;if(d<bd){bd=d;bi=i}});return bi;}
+function dither(src, sw, sh, dw, dh){ // box filter + Floyd-Steinberg, same as pics_dither
+  const out=new Uint8Array(dw*dh); let cur=new Float32Array((dw+2)*3), nxt=new Float32Array((dw+2)*3);
+  for(let y=0;y<dh;y++){nxt.fill(0);const y0=Math.floor(y*sh/dh),y1=Math.max(y0+1,Math.floor((y+1)*sh/dh));
+    for(let x=0;x<dw;x++){const x0=Math.floor(x*sw/dw),x1=Math.max(x0+1,Math.floor((x+1)*sw/dw));const s=[0,0,0];let n=0;
+      for(let sy=y0;sy<y1;sy++)for(let sx=x0;sx<x1;sx++){for(let c=0;c<3;c++)s[c]+=src[(sy*sw+sx)*4+c];n++;}
+      const v=s.map((t,c)=>Math.max(0,Math.min(255,t/n+cur[(x+1)*3+c]/16)));const k=nearest(...v);out[y*dw+x]=k;
+      for(let c=0;c<3;c++){const e=v[c]-PAL[k][c];cur[(x+2)*3+c]+=e*7;nxt[x*3+c]+=e*3;nxt[(x+1)*3+c]+=e*5;nxt[(x+2)*3+c]+=e;}}
+    [cur,nxt]=[nxt,cur];}
+  return out;}
+function face(seed, size){ // an invented avatar: background, a head, sometimes a hat or glasses
+  const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');let s=seed;
+  const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const hue=Math.floor(r()*360);const bg=g.createLinearGradient(0,0,size,size);
+  bg.addColorStop(0,`hsl(${hue},60%,${35+r()*30}%)`);bg.addColorStop(1,`hsl(${(hue+60)%360},55%,${15+r()*25}%)`);
+  g.fillStyle=bg;g.fillRect(0,0,size,size);const u=size/32;
+  if(r()<0.3){ // a game-art style logo instead of a face
+    g.fillStyle=`hsl(${(hue+180)%360},80%,60%)`;g.beginPath();g.moveTo(16*u,4*u);g.lineTo(28*u,28*u);g.lineTo(4*u,28*u);g.fill();
+    g.fillStyle='#fff';g.fillRect(13*u,16*u,6*u,6*u);return c;}
+  g.fillStyle=`hsl(${20+r()*20},${40+r()*30}%,${45+r()*30}%)`;g.beginPath();g.arc(16*u,14*u,8*u,0,7);g.fill();
+  g.fillRect(8*u,22*u,16*u,10*u);g.fillStyle=`hsl(${r()*360},50%,30%)`;g.fillRect(6*u,24*u,20*u,8*u);
+  g.fillStyle=`hsl(${r()*40},60%,${10+r()*30}%)`;g.beginPath();g.arc(16*u,10*u,8.5*u,Math.PI,0);g.fill();
+  g.fillStyle='#111';g.fillRect(12*u,13*u,2*u,2*u);g.fillRect(18*u,13*u,2*u,2*u);
+  if(r()<0.4){g.strokeStyle='#222';g.lineWidth=u;g.strokeRect(10.5*u,12*u,5*u,4*u);g.strokeRect(16.5*u,12*u,5*u,4*u);}
+  return c;}
+function paint(canvas, seed, srcSize, w, h){
+  const src=face(seed,srcSize).getContext('2d').getImageData(0,0,srcSize,srcSize).data;
+  const p=dither(src,srcSize,srcSize,w,h);canvas.width=w;canvas.height=h;const g=canvas.getContext('2d');
+  const im=g.createImageData(w,h);p.forEach((k,i)=>{im.data.set([...PAL[k],255],i*4)});g.putImageData(im,0,0);}
+
+// ---------- friends list (same marks and order as gui.c) ----------
+const FRIENDS = [
+  ['Kestrel','2 new','hi'],['Pixel Pilot','Turbo Kart Rally','hi',1],['moonbyte','Deep Rock Haulers','hi'],
+  ['Copper List','Online',''],['Gurumeditation','Online',''],['Blitter Queen','Away',''],['sprite_7','Busy',''],
+  ['Agnus','Offline','off'],['Bitplane Bob','Offline','off'],['Denise','Offline','off']];
+const list=document.getElementById('flist');
+FRIENDS.forEach(([n,s,cls,sel],i)=>{
+  const row=document.createElement('div');row.className='row'+(sel?' sel':'');row.style.top=(2+i*18)+'px';
+  const cv=document.createElement('canvas');paint(cv,1200+i*77,32,32,16);row.appendChild(cv);
+  const a=document.createElement('div');a.className='n';a.textContent=n;row.appendChild(a);
+  const b=document.createElement('div');b.className='s '+(sel?'':cls);b.textContent=s;row.appendChild(b);
+  list.appendChild(row);});
+paint(document.getElementById('headpic'),1200+1*77,64,64,32);
+
+const CHAT=["Pixel Pilot: are you on the amiga right now??","You: yep, A1200 with a 68020 at 14 MHz",
+ "Pixel Pilot: no way. is that my picture?","You: dithered to 16 colours :3","Pixel Pilot: lmao it actually looks like me",
+ "You: signed in with the QR code, no password","  on the Amiga at all","Pixel Pilot: ok I'm in a match, talk later",
+ "You: gl hf!","Pixel Pilot: brb"];
+document.getElementById('chat').textContent=CHAT.join('\n');
+
+// ---------- a made-up QR pattern, 3 pixels a module, 4 modules of border ----------
+(function(){const N=33,MX=6,MY=3,B=4,pw=(N+2*B)*MX,ph=(N+2*B)*MY;const c=document.getElementById('qr');c.width=pw;c.height=ph;
+  c.style.width=pw+'px';c.style.height=ph+'px';const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pw,ph);
+  let s=1200;const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const fz=(x,y)=>(x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
+  const fd=(x,y)=>x>=0&&x<7&&y>=0&&y<7&&(x==0||x==6||y==0||y==6||(x>=2&&x<=4&&y>=2&&y<=4));g.fillStyle='#000';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let on;if(fz(x,y)){const fx=x>=N-8?x-(N-7):x,fy=y>=N-8?y-(N-7):y;on=fd(fx,fy);}
+    else if(x==6||y==6)on=(x+y)%2==0;else on=r()<.5;if(on)g.fillRect((x+B)*MX,(y+B)*MY,MX,MY);}
+  const w=document.getElementById('qrwin');w.style.width=(pw+8)+'px';w.style.height=(ph+16)+'px';})();
+</script>
+</body>
+</html>
